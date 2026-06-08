@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Echo Back Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  padding: 15px;
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.container {
+  flex: 1;
+  display: flex;
+  gap: 15px;
+  padding: 20px;
+}
+
+.panel {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+}
+
+.panel h3 {
+  margin-bottom: 10px;
+}
+
+/* ✅ FIXED TEXTAREA (Monospace + Exact Formatting) */
+textarea {
+  flex: 1;
+  resize: none;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+
+  font-family: "Courier New", monospace;
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.4;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 15px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.success { background: #28a745; color: white; }
+.fail2 { background: #ffc107; }
+.fail3 { background: #dc3545; color: white; }
+
+button:hover {
+  transform: translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<header>Echo Back File Generator</header>
+
+<div class="container">
+  <div class="panel">
+    <h3>Outbound File</h3>
+    <textarea id="inputText" placeholder="Paste outbound file here..."></textarea>
+  </div>
+
+  <div class="panel">
+    <h3>Echo Back File</h3>
+    <textarea id="outputText" placeholder="Generated file will appear here..."></textarea>
+  </div>
+</div>
+
+<div class="buttons">
+  <button class="success" onclick="generateSuccess()">Success</button>
+  <button class="fail2" onclick="generate2Failed()">2 Failed</button>
+  <button class="fail3" onclick="generate3Failed()">3 Failed</button>
+</div>
+
+<script>
+
+// ✅ FORCE LINE TO EXACT 94 CHAR
+function fixTo94(line) {
+  line = line.replace(/\r/g, "");
+
+  if (line.length > 94) {
+    return line.substring(0, 94);
+  }
+  return line.padEnd(94, " ");
+}
+
+// ✅ FILTER REQUIRED RECORDS
+function getBaseLines(input) {
+  let lines = input.split("\n");
+  let output = [];
+
+  lines.forEach(line => {
+    line = line.replace(/\r/g, "");
+
+    if (
+      line.startsWith("101") ||
+      line.startsWith("5") ||
+      line.startsWith("8") ||
+      line.startsWith("9")
+    ) {
+      if (!line.startsWith("999")) {
+        output.push(fixTo94(line));
+      }
+    }
+  });
+
+  return output;
+}
+
+// ✅ ENSURE EXACT 10 LINES
+function finalizeOutput(output) {
+  let nineLine = "9".repeat(94);
+
+  if (output.length > 10) {
+    output = output.slice(0, 10);
+  }
+
+  while (output.length < 10) {
+    output.push(nineLine);
+  }
+
+  return output;
+}
+
+
+// ✅ SUCCESS
+function generateSuccess() {
+  let input = document.getElementById("inputText").value;
+
+  let output = getBaseLines(input);
+
+  output = finalizeOutput(output);
+
+  document.getElementById("outputText").value = output.join("\r\n");
+}
+
+
+// ✅ 2 FAILED
+function generate2Failed() {
+  let input = document.getElementById("inputText").value;
+
+  let output = getBaseLines(input);
+
+  let errorLine = fixTo94("2R14 Invalid File Date");
+
+  if (output.length >= 2) {
+    output.splice(2, 0, errorLine);
+  } else {
+    output.push(errorLine);
+  }
+
+  output = finalizeOutput(output);
+
+  document.getElementById("outputText").value = output.join("\r\n");
+}
+
+
+// ✅ 3 FAILED
+function generate3Failed() {
+  let input = document.getElementById("inputText").value;
+
+  let output = getBaseLines(input);
+
+  let errorLine = fixTo94("3R16 Improper Effective Entry Date");
+
+  if (output.length >= 2) {
+    output.splice(2, 0, errorLine);
+  } else {
+    output.push(errorLine);
+  }
+
+  output = finalizeOutput(output);
+
+  document.getElementById("outputText").value = output.join("\r\n");
+}
+
+</script>
+
+</body>
+</html>
